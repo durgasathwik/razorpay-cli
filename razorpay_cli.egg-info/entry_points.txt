@@ -1,0 +1,2 @@
+[console_scripts]
+razorpay-cli = razorpay_cli.main:cli
