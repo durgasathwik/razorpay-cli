@@ -24,10 +24,28 @@ def out(data, pretty: bool = False):
         click.echo(json.dumps(data, default=str))
 
 
-def parse_json(ctx, param, value):
-    """Click callback to parse a JSON string option."""
+def parse_json(*args):
+    """Parse a JSON string into a dict.
+
+    Works both as a Click callback ``(ctx, param, value)`` and as a plain
+    helper ``(value,)`` so command modules can either attach it via
+    ``callback=parse_json`` or call it inline. Returns ``{}`` for empty /
+    ``None`` input. Dicts pass through unchanged so double-calls are safe.
+    """
+    if len(args) == 1:
+        value = args[0]
+    elif len(args) >= 3:
+        # Click callback form: (ctx, param, value)
+        value = args[2]
+    else:
+        raise TypeError(
+            f"parse_json() takes 1 arg (value) or 3 args (ctx, param, value); got {len(args)}"
+        )
+
     if not value:
         return {}
+    if isinstance(value, dict):
+        return value
     try:
         return json.loads(value)
     except json.JSONDecodeError as e:
